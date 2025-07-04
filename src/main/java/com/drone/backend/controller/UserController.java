@@ -91,9 +91,6 @@ public class UserController {
         jwtCookie.setSecure(true); // HTTPS 환경에서만 전송
 
         response.addCookie(jwtCookie); // 쿠키 삭제 적용
-
-        Map<String, String> responseBody = new HashMap<>();
-        responseBody.put("message", "로그아웃 성공");
         return ResponseEntity.ok("계정이 성공적으로 삭제되었습니다.");
     }
 

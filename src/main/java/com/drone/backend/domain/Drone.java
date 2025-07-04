@@ -18,7 +18,7 @@ public class Drone {
     private Long droneId;
 
     @Column(name = "id", nullable = false)
-    private Long userId; // 사용자 id
+    private Long id; // 사용자 pk
 
     @Column(name = "drone_Name", nullable = false, length = 15)
     private String droneName;

@@ -16,7 +16,7 @@ public class Waypoint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long wpId;
 
-    @Column(name = "way_id", nullable = false)
+    @Column(name = "way_Id", nullable = false)
     private Long wayId;
 
     @Column(name = "step", nullable = false)
