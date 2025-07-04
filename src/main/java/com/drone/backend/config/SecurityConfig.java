@@ -45,7 +45,12 @@ public class SecurityConfig {
 
         httpSecurity
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/user/login", "/user/join", "/user/check", "/healthcheck").permitAll()
+                        .requestMatchers("/user/login",
+                                "/user/join",
+                                "/user/check",
+                                "/healthcheck",
+                                "/drone/register"
+                        ).permitAll()
                         .requestMatchers( "/**").authenticated()
                 )
                 .sessionManagement(session -> session
