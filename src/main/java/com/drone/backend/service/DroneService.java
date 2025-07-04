@@ -28,7 +28,7 @@ public class DroneService {
         }
 
         Drone drone = Drone.builder()
-                .userId(Long.parseLong(request.getUserId()))
+                .id(Long.parseLong(request.getUserId()))
                 .droneName(request.getDroneName())
                 .droneNumber(request.getDroneNumber())
                 .droneImage(request.getDroneImage())
