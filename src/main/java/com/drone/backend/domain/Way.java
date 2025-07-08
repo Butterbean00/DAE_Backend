@@ -19,6 +19,7 @@ public class Way {
     @Column(name = "id", nullable = false)
     private Long user;
 
+
     @Column(name = "way_Name", nullable = false, length = 16)
     private String wayName;
 
