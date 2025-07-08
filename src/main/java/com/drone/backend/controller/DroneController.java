@@ -1,10 +1,12 @@
 package com.drone.backend.controller;
 
+
 import com.drone.backend.dto.DroneRequest;
 import com.drone.backend.service.DroneService;
 import com.drone.backend.dto.DroneResponse;
 import com.drone.backend.domain.Drone;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestController
 @RequestMapping("/drone")
 @RequiredArgsConstructor
+@Slf4j
 public class DroneController {
 
     private final DroneService droneService;
@@ -39,8 +42,8 @@ public class DroneController {
     // 드론 조회 -> /drone/search
     @GetMapping("/search")
     public ResponseEntity<?> getMyDrones(HttpServletRequest httpRequest) {
-        String token = jwtUtil.extractTokenFromRequest(httpRequest);
 
+        String token = jwtUtil.extractTokenFromRequest(httpRequest);
         if (token != null && jwtUtil.validateToken(token)) {
             Long userId = jwtUtil.getId(token);
             return ResponseEntity.ok(droneService.getDronesByUserId(userId));

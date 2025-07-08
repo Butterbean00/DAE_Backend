@@ -17,8 +17,9 @@ public class Drone {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long droneId;
 
-    @Column(name = "id", nullable = false)
-    private Long user; // 사용자 id
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id", nullable = false)
+    private User user;
 
     @Column(name = "drone_Name", nullable = false, length = 15)
     private String droneName;
