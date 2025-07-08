@@ -32,10 +32,13 @@ public class UserController {
     private final UserRepository userRepository;
     //회원가입 api /user/join
     @PostMapping("/join")
-    public ResponseEntity<?> register(@RequestBody UserRequest.Join dto) {
+    public ResponseEntity<Map<String, String>> register(@RequestBody UserRequest.Join dto) {
         userService.register(dto);
-        return ResponseEntity.ok("회원가입 성공");
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "회원가입 성공");
+        return ResponseEntity.ok(response);
     }
+
     //로그인 api /user/login
     @PostMapping("/login")
     public ResponseEntity<UserResponse.Login> login(@RequestBody UserRequest.Login dto, HttpServletResponse response) {
@@ -62,13 +65,13 @@ public class UserController {
         UserResponse.Info user = userService.getUserInfo(id);  // ID로 사용자 정보 조회
         return ResponseEntity.ok(user);
     }
+    //계정 정보 수정 api /user/me
     //아이디 중복 확인 api /user/check-userId
     @GetMapping("/check-userId")
-    public ResponseEntity<Boolean> checkUserIdDuplicate(@RequestBody String userId) {
+    public ResponseEntity<Boolean> checkUserIdDuplicate(@RequestParam String userId) {
         boolean exists = userService.checkUserIdExists(userId);
         return ResponseEntity.ok(exists);
     }
-    //계정 정보 수정 api /user/me
     @PutMapping ("/me")
     public ResponseEntity<String> updateMyInfo(@RequestBody UserRequest.Update dto, HttpServletRequest request) {
         String token = jwtUtil.extractTokenFromRequest(request);
@@ -94,18 +97,22 @@ public class UserController {
         return ResponseEntity.ok("계정이 성공적으로 삭제되었습니다.");
     }
 
+    // UserController.java
     @PostMapping("/verify-password")
-    public ResponseEntity<?> verifyPassword(@RequestBody UserRequest.PasswordRequest request, HttpServletRequest httpRequest) {
+    public ResponseEntity<Map<String, String>> verifyPassword(@RequestBody UserRequest.PasswordRequest request, HttpServletRequest httpRequest) {
         String token = jwtUtil.extractTokenFromRequest(httpRequest);
         Long id = jwtUtil.getId(token);
 
         boolean isValid = userService.verifyPassword(id, request.getPwd());
         if (isValid) {
-            return ResponseEntity.ok("비밀번호 확인 완료");
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "비밀번호 확인 완료");
+            return ResponseEntity.ok(response); // ✅ JSON 응답
         } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("비밀번호가 일치하지 않습니다");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "비밀번호가 일치하지 않습니다"));
         }
     }
+
 
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout(HttpServletResponse response) {
