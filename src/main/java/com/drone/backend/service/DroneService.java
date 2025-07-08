@@ -3,10 +3,12 @@ package com.drone.backend.service;
 import com.drone.backend.domain.Drone;
 import com.drone.backend.dto.DroneRequest;
 import com.drone.backend.repository.DroneRepository;
+import com.drone.backend.dto.DroneResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import jakarta.transaction.Transactional;
 
-import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -16,7 +18,7 @@ public class DroneService {
     private final DroneRepository droneRepository;
 
     // 드론 등록
-    public void registerDrone(DroneRequest.Register request) {
+    public void registerDrone(DroneRequest.Register request, Long userId) {
         // 드론 이름 중복 검사
         if (droneRepository.existsByDroneName(request.getDroneName())) {
             throw new IllegalArgumentException("이미 존재하는 드론 이름입니다.");
@@ -28,18 +30,79 @@ public class DroneService {
         }
 
         Drone drone = Drone.builder()
-                .id(Long.parseLong(request.getUserId()))
+                .user(userId)
                 .droneName(request.getDroneName())
                 .droneNumber(request.getDroneNumber())
                 .droneImage(request.getDroneImage())
                 // .droneCheckdate(LocalDateTime.parse(request.getDroneCheckdate()))
                 .droneCheckdate(
-                        request.getDroneCheckdate() != null && !request.getDroneCheckdate().isBlank()
-                                ? LocalDateTime.parse(request.getDroneCheckdate())
+                        request.getDroneCheckdate() != null
+                                ? request.getDroneCheckdate()
                                 : null
                 )
                 .build();
 
         droneRepository.save(drone);
     }
+
+    // 드론 조회
+    public List<DroneResponse.Search> getDronesByUserId(Long userId) {
+        List<Drone> droneList = droneRepository.findByUser(userId);  // 드론 테이블에서 사용자 ID로 조회
+
+        return droneList.stream().map(drone ->
+                new DroneResponse.Search(
+                        drone.getDroneName(),
+                        drone.getDroneImage()
+                )).toList();
+    }
+
+    // 특정 드론 조회
+    // 서비스에서 userid 드론 소유 권한
+    public Drone getDroneDetailByIdAndUserId(Long droneId, Long userId) {
+        Drone drone = droneRepository.findByDroneId(droneId)
+                .orElseThrow(() -> new RuntimeException("드론을 찾을 수 없습니다."));
+
+        if (!drone.getUser().equals(userId)) {
+            throw new RuntimeException("해당 드론에 접근할 권한이 없습니다.");
+        }
+
+        return drone;
+    }
+
+    // 특정 드론 정보 수정
+    @Transactional
+    public Drone updateDroneInfo(Long droneId, Long userId, DroneRequest.Update request) {
+        Drone drone = droneRepository.findByDroneId(droneId)
+                .orElseThrow(() -> new RuntimeException("드론을 찾을 수 없습니다."));
+
+        if (!drone.getUser().equals(userId)) {
+            throw new RuntimeException("해당 드론을 수정할 권한이 없습니다.");
+        }
+
+        // 이름이 바뀌었고, 바꾸려는 이름이 이미 존재하면 예외 발생
+        if (!drone.getDroneName().equals(request.getDroneName()) &&
+                droneRepository.existsByDroneName(request.getDroneName())) {
+            throw new RuntimeException("이미 존재하는 드론 이름입니다.");
+        }
+
+        drone.setDroneName(request.getDroneName());
+        drone.setDroneCheckdate(request.getDroneCheckdate());
+
+        return drone; // 변경 감지로 JPA가 자동 업데이트
+    }
+
+    // 특정 드론 삭제
+    @Transactional
+    public void deleteDrone(Long droneId, Long userId) {
+        Drone drone = droneRepository.findByDroneId(droneId)
+                .orElseThrow(() -> new RuntimeException("드론을 찾을 수 없습니다."));
+
+        if (!drone.getUser().equals(userId)) {
+            throw new RuntimeException("해당 드론을 삭제할 권한이 없습니다.");
+        }
+
+        droneRepository.delete(drone);
+    }
+
 }
+

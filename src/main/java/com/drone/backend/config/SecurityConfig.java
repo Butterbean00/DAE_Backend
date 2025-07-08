@@ -48,8 +48,7 @@ public class SecurityConfig {
                         .requestMatchers("/user/login",
                                 "/user/join",
                                 "/user/check",
-                                "/healthcheck",
-                                "/drone/register"
+                                "/healthcheck"
                         ).permitAll()
                         .requestMatchers( "/**").authenticated()
                 )
