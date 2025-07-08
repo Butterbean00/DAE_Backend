@@ -16,8 +16,9 @@ public class Waypoint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long wpId;
 
-    @Column(name = "way_Id", nullable = false)
-    private Long wayId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "way_id", nullable = false) // <- 테이블 컬럼명은 snake_case 추천
+    private Way way;
 
     @Column(name = "step", nullable = false)
     private Long step;

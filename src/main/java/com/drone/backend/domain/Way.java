@@ -16,9 +16,9 @@ public class Way {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long wayId;
 
-    @Column(name = "id", nullable = false)
-    private Long user;
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id", nullable = false)
+    private User user;
 
     @Column(name = "way_Name", nullable = false, length = 16)
     private String wayName;

@@ -1,9 +1,12 @@
 package com.drone.backend.service;
 
+
 import com.drone.backend.domain.Drone;
+import com.drone.backend.domain.User;
 import com.drone.backend.dto.DroneRequest;
 import com.drone.backend.repository.DroneRepository;
 import com.drone.backend.dto.DroneResponse;
+import com.drone.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
@@ -16,6 +19,7 @@ import java.util.List;
 public class DroneService {
 
     private final DroneRepository droneRepository;
+    private final UserRepository userRepository;
 
     // 드론 등록
     public void registerDrone(DroneRequest.Register request, Long userId) {
@@ -29,12 +33,15 @@ public class DroneService {
             throw new IllegalArgumentException("이미 존재하는 드론 번호입니다.");
         }
 
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("사용자를 찾을 수 없습니다."));
+
+
         Drone drone = Drone.builder()
-                .user(userId)
+                .user(user)
                 .droneName(request.getDroneName())
                 .droneNumber(request.getDroneNumber())
                 .droneImage(request.getDroneImage())
-                // .droneCheckdate(LocalDateTime.parse(request.getDroneCheckdate()))
                 .droneCheckdate(
                         request.getDroneCheckdate() != null
                                 ? request.getDroneCheckdate()
@@ -47,7 +54,7 @@ public class DroneService {
 
     // 드론 조회
     public List<DroneResponse.Search> getDronesByUserId(Long userId) {
-        List<Drone> droneList = droneRepository.findByUser(userId);  // 드론 테이블에서 사용자 ID로 조회
+        List<Drone> droneList = droneRepository.findByUser_Id(userId);  // 드론 테이블에서 사용자 ID로 조회
 
         return droneList.stream().map(drone ->
                 new DroneResponse.Search(
@@ -62,7 +69,7 @@ public class DroneService {
         Drone drone = droneRepository.findByDroneId(droneId)
                 .orElseThrow(() -> new RuntimeException("드론을 찾을 수 없습니다."));
 
-        if (!drone.getUser().equals(userId)) {
+        if (!drone.getUser().getId().equals(userId)) {
             throw new RuntimeException("해당 드론에 접근할 권한이 없습니다.");
         }
 
@@ -75,7 +82,7 @@ public class DroneService {
         Drone drone = droneRepository.findByDroneId(droneId)
                 .orElseThrow(() -> new RuntimeException("드론을 찾을 수 없습니다."));
 
-        if (!drone.getUser().equals(userId)) {
+        if (!drone.getUser().getId().equals(userId)) {
             throw new RuntimeException("해당 드론을 수정할 권한이 없습니다.");
         }
 
@@ -97,7 +104,7 @@ public class DroneService {
         Drone drone = droneRepository.findByDroneId(droneId)
                 .orElseThrow(() -> new RuntimeException("드론을 찾을 수 없습니다."));
 
-        if (!drone.getUser().equals(userId)) {
+        if (!drone.getUser().getId().equals(userId)) {
             throw new RuntimeException("해당 드론을 삭제할 권한이 없습니다.");
         }
 
