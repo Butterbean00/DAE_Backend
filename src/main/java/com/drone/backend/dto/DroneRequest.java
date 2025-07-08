@@ -1,5 +1,6 @@
 package com.drone.backend.dto;
 
+import java.time.LocalDateTime;
 import lombok.*;
 
 public class DroneRequest {
@@ -7,11 +8,18 @@ public class DroneRequest {
     @Setter
     @Data
     public static class Register{
-        private String userId;
         private String droneName;
         private String droneNumber;
         private String droneImage;
-        private String droneCheckdate;
+        private LocalDateTime droneCheckdate;
+    }
+
+    @Getter
+    @Setter
+    @Data
+    public static class Update{
+        private String droneName;
+        private LocalDateTime droneCheckdate;
     }
 
 }
