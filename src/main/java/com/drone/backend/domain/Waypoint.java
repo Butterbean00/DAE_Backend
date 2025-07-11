@@ -17,7 +17,7 @@ public class Waypoint {
     private Long wpId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "way_id", nullable = false) // <- 테이블 컬럼명은 snake_case 추천
+    @JoinColumn(name = "way_id", nullable = false)
     private Way way;
 
     @Column(name = "step", nullable = false)
@@ -31,4 +31,14 @@ public class Waypoint {
 
     @Column(name = "address", length = 100)
     private String address;
+
+    @Column(name = "ground_Altitude", nullable = false)
+    private Double groundAltitude;
+
+    @Column(name = "flight_Altitude", nullable = false)
+    private Double flightAltitude;
+
+    @Column(name = "target_Altitude", nullable = false)
+    private Double targetAltitude;
+
 }

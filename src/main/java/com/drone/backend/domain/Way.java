@@ -25,4 +25,7 @@ public class Way {
 
     @Column(name = "way_Comment", length = 100)
     private String wayComment;
+
+    @OneToMany(mappedBy = "way", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<Waypoint> waypoints = new java.util.ArrayList<>();
 }
