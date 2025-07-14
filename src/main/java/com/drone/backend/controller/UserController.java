@@ -68,9 +68,11 @@ public class UserController {
     //계정 정보 수정 api /user/me
     //아이디 중복 확인 api /user/check-userId
     @GetMapping("/check-userId")
-    public ResponseEntity<Boolean> checkUserIdDuplicate(@RequestParam String userId) {
+    public ResponseEntity<Map<String, Boolean>> checkUserIdDuplicate(@RequestParam String userId) {
         boolean exists = userService.checkUserIdExists(userId);
-        return ResponseEntity.ok(exists);
+        Map<String, Boolean> result = new HashMap<>();
+        result.put("exists", exists);
+        return ResponseEntity.ok(result);
     }
     @PutMapping ("/me")
     public ResponseEntity<String> updateMyInfo(@RequestBody UserRequest.Update dto, HttpServletRequest request) {
@@ -107,7 +109,7 @@ public class UserController {
         if (isValid) {
             Map<String, String> response = new HashMap<>();
             response.put("message", "비밀번호 확인 완료");
-            return ResponseEntity.ok(response); // ✅ JSON 응답
+            return ResponseEntity.ok(response);
         } else {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "비밀번호가 일치하지 않습니다"));
         }
