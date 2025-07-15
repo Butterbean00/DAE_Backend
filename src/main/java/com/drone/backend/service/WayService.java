@@ -39,6 +39,11 @@ public class WayService {
         wayRepository.save(way);
     }
 
+    // 경로 이름 중복 확인
+    public boolean isWayNameDuplicate(String wayName) {
+        return wayRepository.existsByWayName(wayName);
+    }
+
     // 경로 조회
     public List<WayResponse.WaySearch> getWaysByUserId(Long userId) {
         List<Way> wayList = wayRepository.findByUser_Id(userId);
