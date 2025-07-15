@@ -52,6 +52,16 @@ public class DroneService {
         droneRepository.save(drone);
     }
 
+    // 드론 이름 중복 검사
+    public boolean isDroneNameDuplicate(String droneName) {
+        return droneRepository.existsByDroneName(droneName);
+    }
+
+    // 드론 번호 중복 검사
+    public boolean isDroneNumberDuplicate(String droneNumber) {
+        return droneRepository.existsByDroneNumber(droneNumber);
+    }
+
     // 드론 조회
     public List<DroneResponse.Search> getDronesByUserId(Long userId) {
         List<Drone> droneList = droneRepository.findByUser_Id(userId);  // 드론 테이블에서 사용자 ID로 조회

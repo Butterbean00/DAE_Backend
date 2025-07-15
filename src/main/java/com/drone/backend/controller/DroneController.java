@@ -39,6 +39,18 @@ public class DroneController {
         }
     }
 
+    // 드론 이름 중복 확인 -> /drone/check-droneName
+    @GetMapping("/check-droneName")
+    public boolean checkDroneNameDuplicate(@RequestParam String droneName) {
+        return droneService.isDroneNameDuplicate(droneName);
+    }
+
+    // 드론 번호 중복 확인 -> /drone/check-droneNumber
+    @GetMapping("/check-droneNumber")
+    public boolean checkDroneNumberDuplicate(@RequestParam String droneNumber) {
+        return droneService.isDroneNumberDuplicate(droneNumber);
+    }
+
     // 드론 조회 -> /drone/search
     @GetMapping("/search")
     public ResponseEntity<?> getMyDrones(HttpServletRequest httpRequest) {

@@ -40,6 +40,12 @@ public class WayController {
         }
     }
 
+    // 경로 이름 중복 확인 -> /ways/check-wayName
+    @GetMapping("/check-wayName")
+    public boolean checkWayNameDuplicate(@RequestParam String wayName) {
+        return wayService.isWayNameDuplicate(wayName);
+    }
+
     // 경로 조회 -> ways/way-search
     @GetMapping("/way-search")
     public ResponseEntity<?> getMyWays(HttpServletRequest httpRequest) {
