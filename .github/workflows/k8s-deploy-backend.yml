@@ -1,0 +1,38 @@
+name: CI/CD with Kubernetes
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout source code
+      uses: actions/checkout@v3
+
+    - name: Set up Java 21 (Microsoft Build)
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'microsoft'   # Microsoft Build of OpenJDK
+        java-version: '21'          # Java 21
+
+    - name: Grant permission to Gradle
+      run: chmod +x ./gradlew
+
+    - name: Build Spring Boot project
+      run: ./gradlew build
+
+    - name: Set up kubeconfig
+      run: |
+        mkdir -p ~/.kube
+        echo "${{ secrets.KUBECONFIG_DATA }}" | base64 -d > ~/.kube/config
+
+    - name: Deploy to Kubernetes (if file exists)
+      run: |
+        if [ -f k8s/deployment.yaml ]; then
+          kubectl apply -f k8s/deployment.yaml
+        else
+          echo "No deployment file found, skipping."
+        fi
