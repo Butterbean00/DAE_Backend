@@ -8,6 +8,7 @@ import com.drone.backend.domain.Drone;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,9 +25,9 @@ public class DroneController {
     private final JwtUtil jwtUtil;
 
     // 드론 등록 -> /drone/register
-    @PostMapping("/register")
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> registerDrone(
-            @RequestBody DroneRequest.Register request,
+            @ModelAttribute DroneRequest.Register request,
             HttpServletRequest httpRequest) {
 
         String token = jwtUtil.extractTokenFromRequest(httpRequest); // 쿠키 or 헤더에서 토큰 추출
@@ -41,8 +42,9 @@ public class DroneController {
 
     // 드론 이름 중복 확인 -> /drone/check-droneName
     @GetMapping("/check-droneName")
-    public boolean checkDroneNameDuplicate(@RequestParam String droneName) {
-        return droneService.isDroneNameDuplicate(droneName);
+    public boolean checkDroneNameDuplicate(@RequestParam String droneName,
+                                           @RequestParam Long userId) {
+        return droneService.isDroneNameDuplicateForUser(droneName, userId);
     }
 
     // 드론 번호 중복 확인 -> /drone/check-droneNumber

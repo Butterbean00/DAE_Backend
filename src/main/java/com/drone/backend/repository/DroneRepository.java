@@ -5,8 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.*;
 
 public interface DroneRepository extends JpaRepository<Drone, Long> {
-    boolean existsByDroneName(String droneName);
     boolean existsByDroneNumber(String droneNumber);
+    boolean existsByDroneNameAndUserId(String droneName, Long userId);
 
     List<Drone> findByUser_Id(Long user);
     Optional<Drone> findByDroneId(Long droneId);
