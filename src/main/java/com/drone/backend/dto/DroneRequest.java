@@ -2,6 +2,7 @@ package com.drone.backend.dto;
 
 import java.time.LocalDateTime;
 import lombok.*;
+import org.springframework.web.multipart.MultipartFile;
 
 public class DroneRequest {
     @Getter
@@ -10,7 +11,7 @@ public class DroneRequest {
     public static class Register{
         private String droneName;
         private String droneNumber;
-        private String droneImage;
+        private MultipartFile droneImage;
         private LocalDateTime droneCheckdate;
     }
 

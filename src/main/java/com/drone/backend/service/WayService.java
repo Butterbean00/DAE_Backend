@@ -24,8 +24,8 @@ public class WayService {
     // 경로 (이름, 설명) 등록
     public void registerWay(WayRequest.WayRegister request, Long userId){
         // 경로 이름 중복 검사
-        if (wayRepository.existsByWayName(request.getWayName())){
-            throw new IllegalArgumentException("이미 존재하는 경로 이름입니다.");
+        if (wayRepository.existsByWayNameAndUserId(request.getWayName(), userId)) {
+            throw new IllegalArgumentException("해당 사용자에게 이미 존재하는 경로 이름입니다.");
         }
 
         User user = userRepository.findById(userId)
@@ -40,8 +40,8 @@ public class WayService {
     }
 
     // 경로 이름 중복 확인
-    public boolean isWayNameDuplicate(String wayName) {
-        return wayRepository.existsByWayName(wayName);
+    public boolean isWayNameDuplicateForUser(String wayName, Long userId) {
+        return wayRepository.existsByWayNameAndUserId(wayName, userId);
     }
 
     // 경로 조회

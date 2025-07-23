@@ -6,7 +6,7 @@ import java.util.*;
 
 
 public interface WayRepository extends JpaRepository<Way, Long> {
-    boolean existsByWayName(String wayName);
+    boolean existsByWayNameAndUserId(String wayName, Long userId);
 
     List<Way> findByUser_Id(Long user);
     Optional<Way> findByWayId(Long wayId);

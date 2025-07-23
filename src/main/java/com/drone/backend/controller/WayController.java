@@ -42,8 +42,9 @@ public class WayController {
 
     // 경로 이름 중복 확인 -> /ways/check-wayName
     @GetMapping("/check-wayName")
-    public boolean checkWayNameDuplicate(@RequestParam String wayName) {
-        return wayService.isWayNameDuplicate(wayName);
+    public boolean checkWayNameDuplicate(@RequestParam String wayName,
+                                         @RequestParam Long userId) {
+        return wayService.isWayNameDuplicateForUser(wayName, userId);
     }
 
     // 경로 조회 -> ways/way-search
