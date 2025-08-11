@@ -80,4 +80,12 @@ public class WayService {
         wayRepository.delete(way); // 자동으로 waypoints도 삭제됨 (ON DELETE CASCADE)
         return true;
     }
+
+
+    // 경로 미리보기 아이디 확인
+    public boolean isWayOwnedByUser(Long wayId, Long userId) {
+        return wayRepository.findByWayId(wayId)
+                .map(way -> way.getUser().getId().equals(userId))
+                .orElse(false);
+    }
 }
