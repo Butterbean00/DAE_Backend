@@ -70,7 +70,7 @@ public class VideoService {
         }
 
         // 연관 결과 정리 (FK 제약에 따라 필요)
-        vlmResultRepository.deleteByVideoId(videoId); // or CascadeType.REMOVE 설정
+        vlmResultRepository.deleteByVideo_videoId(videoId); // or CascadeType.REMOVE 설정
 
         videoRepository.delete(video);
     }
