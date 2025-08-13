@@ -70,7 +70,7 @@ public class PatrolService {
 
     public List<PatrolResponse.Detail> getMyPatrols(HttpServletRequest request) {
         Long id = jwtUtil.getId(jwtUtil.extractTokenFromRequest(request));
-        List<Patrol> patrols = patrolRepository.findAllByUser(id);
+        List<Patrol> patrols = patrolRepository.findAllByUser_Id(id);
 
         return patrols.stream().map(patrol -> {
             PatrolResponse.Detail detail = new PatrolResponse.Detail();
