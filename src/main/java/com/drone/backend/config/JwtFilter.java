@@ -23,23 +23,32 @@ public class JwtFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        // 쿠키에서 JWT 가져오기
         String token = null;
-        Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if ("jwtToken".equals(cookie.getName())) { // 쿠키 이름은 "jwtToken"으로 가정
-                    token = cookie.getValue();
-                    break;
+
+        //  1. Authorization 헤더에서 먼저 찾기 (새로 추가!)
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            token = authHeader.substring(7); // "Bearer " 제거
+            logger.info("token from Authorization header: " + token);
+        }
+
+        //  2. 헤더에 없으면 쿠키에서 찾기 (기존 코드)
+        if (token == null) {
+            Cookie[] cookies = request.getCookies();
+            if (cookies != null) {
+                for (Cookie cookie : cookies) {
+                    if ("jwtToken".equals(cookie.getName())) {
+                        token = cookie.getValue();
+                        logger.info("token from cookie: " + token);
+                        break;
+                    }
                 }
             }
         }
 
-        logger.info("token from cookie: " + token);
-
         // 토큰이 없거나 유효하지 않은 경우
         if (token == null) {
-            logger.error("JWT 토큰이 쿠키에 없습니다.");
+            logger.error("JWT 토큰이 헤더와 쿠키 모두에 없습니다.");
             filterChain.doFilter(request, response);
             return;
         }
@@ -54,8 +63,6 @@ public class JwtFilter extends OncePerRequestFilter {
         // username과 memberId 추출
         String name = jwtUtil.getName(token);
         Long Id = jwtUtil.getId(token);
-//        logger.info("name: " + name);
-//        logger.info("userId: " + Id);
 
         // 인증 객체 설정
         UsernamePasswordAuthenticationToken authenticationToken =
