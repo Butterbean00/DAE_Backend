@@ -35,6 +35,9 @@ dependencies {
 
     // 길찾기
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    // Actuator 사용
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
 }
 
 tasks.named('test') {
