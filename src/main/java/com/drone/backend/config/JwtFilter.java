@@ -23,6 +23,14 @@ public class JwtFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        // 0. /telemetry 요청은 JWT 검사 안 함 (패스) -> 로그인에 관계 없이 그냥 값을 받아야 하니까
+        String path = request.getRequestURI();
+        if (path.startsWith("/telemetry")) {
+            filterChain.doFilter(request, response);
+            return; // 그냥 통과
+        }
+
+
         String token = null;
 
         //  1. Authorization 헤더에서 먼저 찾기 (새로 추가!)

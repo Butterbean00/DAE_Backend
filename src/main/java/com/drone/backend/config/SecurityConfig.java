@@ -45,7 +45,8 @@ public class SecurityConfig {
 
         httpSecurity
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/user/login",
+                        .requestMatchers("/telemetry",
+                                "/user/login",
                                 "/user/join",
                                 "/user/check-userId",
                                 "/healthcheck"
