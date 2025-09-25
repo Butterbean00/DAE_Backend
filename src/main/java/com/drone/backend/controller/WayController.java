@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import java.util.HashMap;
+import java.util.Map;
 
 
 
@@ -33,8 +35,15 @@ public class WayController {
 
         if (token != null && jwtUtil.validateToken(token)) {
             Long userId = jwtUtil.getId(token);
-            wayService.registerWay(requestDto, userId);
-            return ResponseEntity.ok("경로가 성공적으로 등록되었습니다.");
+            Long wayId = wayService.registerWay(requestDto, userId); // wayId 반환받기
+
+            // JSON 형식으로 응답
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("wayId", wayId);
+            response.put("message", "경로가 성공적으로 등록되었습니다.");
+
+            return ResponseEntity.ok(response);
         } else {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
@@ -42,9 +51,15 @@ public class WayController {
 
     // 경로 이름 중복 확인 -> /ways/check-wayName
     @GetMapping("/check-wayName")
-    public boolean checkWayNameDuplicate(@RequestParam String wayName,
-                                         @RequestParam Long userId) {
-        return wayService.isWayNameDuplicateForUser(wayName, userId);
+    public ResponseEntity<Boolean> checkWayNameDuplicate(@RequestParam String wayName,
+                                                         HttpServletRequest request) {
+        String token = jwtUtil.extractTokenFromRequest(request);
+        if (token == null || !jwtUtil.validateToken(token)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(false);
+        }
+        Long userId = jwtUtil.getId(token);
+        boolean exists = wayService.isWayNameDuplicateForUser(wayName, userId);
+        return ResponseEntity.ok(exists);
     }
 
     // 경로 조회 -> ways/way-search

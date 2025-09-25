@@ -73,14 +73,14 @@ public class JwtUtil {
     }
 
     public String extractTokenFromRequest(HttpServletRequest request) {
+        String auth = request.getHeader("Authorization");
+        if (auth != null && auth.startsWith("Bearer ")) return auth.substring(7);
         Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (Cookie cookie : cookies) {
-                if ("jwtToken".equals(cookie.getName())) {
-                    return cookie.getValue();
-                }
-            }
+        if (cookies != null) for (Cookie c : cookies) {
+            if ("jwtToken".equals(c.getName())) return c.getValue();
         }
         return null;
     }
+
+
 }
