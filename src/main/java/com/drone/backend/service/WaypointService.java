@@ -25,9 +25,25 @@ public class WaypointService {
         Way way = wayRepository.findById(wayId)
                 .orElseThrow(() -> new RuntimeException("해당 Way 없음"));
 
+        Double lastElevation = null; // 직전 포인트 고도 캐시(없으면 0.0 사용)
+
+        int idx = 0;
         for (WaypointRequest req : requestList) {
+            idx++;
             Double groundAltitude = elevationService.getElevation(req.getLatitude(), req.getLongitude());
-            if (groundAltitude == null) continue;
+
+            System.out.printf("[WP #%d] step=%s, lat=%.7f, lon=%.7f, elev=%s%n",
+                    idx, req.getStep(), req.getLatitude(), req.getLongitude(), String.valueOf(groundAltitude));
+
+            // ★ 고도 API 실패(null)여도 저장되도록 기본값 대입
+            if (groundAltitude == null) {
+                groundAltitude = (lastElevation != null) ? lastElevation : 0.0; // 원하는 기본값
+                System.out.println("  >> elevation null → fallback=" + groundAltitude);
+            }
+
+            // flight/target 고도 정책: 여기서는 지상+50m 고정
+            double flightAltitude = 50.0;
+            double targetAltitude = groundAltitude + 50.0;
 
             Waypoint wp = Waypoint.builder()
                     .way(way)
@@ -36,12 +52,14 @@ public class WaypointService {
                     .longitude(req.getLongitude())
                     .address(req.getAddress())
                     .groundAltitude(groundAltitude)
-                    .flightAltitude(50.0)
-                    .targetAltitude(groundAltitude + 50.0)
+                    .flightAltitude(flightAltitude)
+                    .targetAltitude(targetAltitude)
                     .build();
 
             waypointRepository.save(wp);
+            lastElevation = groundAltitude;
         }
+
     }
 
     // 경로 포인트 조회
