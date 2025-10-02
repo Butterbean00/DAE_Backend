@@ -10,5 +10,7 @@ public interface DroneRepository extends JpaRepository<Drone, Long> {
 
     List<Drone> findByUser_Id(Long user);
     Optional<Drone> findByDroneId(Long droneId);
+
+    Optional<Drone> findByDroneNumber(String droneNumber);
 }
 

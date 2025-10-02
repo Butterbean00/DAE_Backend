@@ -9,13 +9,20 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Configuration
 public class WebClientsConfig {
 
-    @Bean
+    @Bean("osrmClient")
     public WebClient osrmClient(@Value("${osrm.base-url}") String baseUrl) {
         return WebClient.builder()
                 .baseUrl(baseUrl)
                 .exchangeStrategies(ExchangeStrategies.builder()
                         .codecs(c -> c.defaultCodecs().maxInMemorySize(32 * 1024 * 1024))
                         .build())
+                .build();
+    }
+
+    @Bean("jetsonClient")
+    public WebClient jetsonClient(@Value("${app.jetson.base-url}") String baseUrl) {
+        return WebClient.builder()
+                .baseUrl(baseUrl) // 예: http://192.168.0.44:8000
                 .build();
     }
 }
