@@ -12,17 +12,15 @@ import lombok.RequiredArgsConstructor;
 import java.util.*;
 import java.util.stream.Collectors;
 
-
 @Service
 @RequiredArgsConstructor
-
 public class WayService {
 
     private final WayRepository wayRepository;
     private final UserRepository userRepository;
 
     // 경로 (이름, 설명) 등록
-    public void registerWay(WayRequest.WayRegister request, Long userId){
+    public Long registerWay(WayRequest.WayRegister request, Long userId){
         // 경로 이름 중복 검사
         if (wayRepository.existsByWayNameAndUserId(request.getWayName(), userId)) {
             throw new IllegalArgumentException("해당 사용자에게 이미 존재하는 경로 이름입니다.");
@@ -36,7 +34,9 @@ public class WayService {
                 .wayName(request.getWayName())
                 .wayComment(request.getWayComment())
                 .build();
-        wayRepository.save(way);
+
+        Way savedWay = wayRepository.save(way);
+        return savedWay.getWayId(); // 생성된 wayId 반환
     }
 
     // 경로 이름 중복 확인
@@ -44,18 +44,23 @@ public class WayService {
         return wayRepository.existsByWayNameAndUserId(wayName, userId);
     }
 
-    // 경로 조회
+    // 경로 조회 (사용자별)
     public List<WayResponse.WaySearch> getWaysByUserId(Long userId) {
         List<Way> wayList = wayRepository.findByUser_Id(userId);
 
-        return wayList.stream().map(way ->
-                new WayResponse.WaySearch(
+        // Java 16+ : .toList(), 그 이하 버전이면 Collectors.toList() 사용
+        return wayList.stream()
+                .map(way -> new WayResponse.WaySearch(
+                        way.getWayId(),           // ★ 추가: wayId
                         way.getWayName(),
                         way.getWayComment()
-                )).toList();
+                ))
+                .toList();
+        // 만약 Java 11 등이라면:
+        // .collect(Collectors.toList());
     }
 
-    // 특정 경로 조회
+    // 특정 경로 조회 (권한 포함)
     public Way getWayDetailByIdAndUserId(Long wayId, Long userId){
         Way way = wayRepository.findByWayId(wayId)
                 .orElseThrow(() -> new RuntimeException("경로을 찾을 수 없습니다."));
@@ -77,12 +82,11 @@ public class WayService {
             return false; // 사용자 불일치
         }
 
-        wayRepository.delete(way); // 자동으로 waypoints도 삭제됨 (ON DELETE CASCADE)
+        wayRepository.delete(way); // ON DELETE CASCADE로 waypoint도 함께 삭제되도록 설계되어 있다면 적용됨
         return true;
     }
 
-
-    // 경로 미리보기 아이디 확인
+    // 경로 소유권 확인
     public boolean isWayOwnedByUser(Long wayId, Long userId) {
         return wayRepository.findByWayId(wayId)
                 .map(way -> way.getUser().getId().equals(userId))
