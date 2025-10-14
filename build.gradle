@@ -43,6 +43,12 @@ dependencies {
 
     // Actuator 사용
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // 메일 발송
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    // @Valid, @NotBlank 등 DTO 검증
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
 }
 
 tasks.named('test') {
