@@ -67,12 +67,14 @@ public class DroneService {
 
     // 드론 조회
     public List<DroneResponse.Search> getDronesByUserId(Long userId) {
-        List<Drone> droneList = droneRepository.findByUser_Id(userId);  // 드론 테이블에서 사용자 ID로 조회
+        List<Drone> droneList = droneRepository.findByUser_Id(userId);
 
         return droneList.stream().map(drone ->
                 new DroneResponse.Search(
+                        drone.getDroneId(),      // 🔧 추가: 드론 ID
                         drone.getDroneName(),
-                        drone.getDroneImage()
+                        drone.getDroneImage(),
+                        drone.getDroneNumber()   // 🔧 추가: 드론 번호
                 )).toList();
     }
 
@@ -111,17 +113,26 @@ public class DroneService {
         return drone; // 변경 감지로 JPA가 자동 업데이트
     }
 
-    // 특정 드론 삭제
+    // 드론 삭제 서비스
     @Transactional
     public void deleteDrone(Long droneId, Long userId) {
+        System.out.println("[DELETE] 삭제 요청 - 드론ID: " + droneId + ", 사용자ID: " + userId);
+
         Drone drone = droneRepository.findByDroneId(droneId)
-                .orElseThrow(() -> new RuntimeException("드론을 찾을 수 없습니다."));
+                .orElseThrow(() -> {
+                    System.out.println("[DELETE] 드론을 찾을 수 없음: " + droneId);
+                    return new RuntimeException("드론을 찾을 수 없습니다.");
+                });
+
+        System.out.println("[DELETE] 드론 소유자 ID: " + drone.getUser().getId());
 
         if (!drone.getUser().getId().equals(userId)) {
+            System.out.println("[DELETE] 권한 없음 - 요청자: " + userId + ", 소유자: " + drone.getUser().getId());
             throw new RuntimeException("해당 드론을 삭제할 권한이 없습니다.");
         }
 
         droneRepository.delete(drone);
+        System.out.println("[DELETE] 드론 삭제 완료");
     }
 
 }
