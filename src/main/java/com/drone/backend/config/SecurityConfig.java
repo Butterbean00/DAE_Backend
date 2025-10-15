@@ -49,7 +49,9 @@ public class SecurityConfig {
                                 "/user/login",
                                 "/user/join",
                                 "/user/check-userId",
-                                "/healthcheck"
+                                "/healthcheck",
+                                "/test-media",
+                                "/api/test-media"
                         ).permitAll()
                         .requestMatchers( "/**").authenticated()
                 )

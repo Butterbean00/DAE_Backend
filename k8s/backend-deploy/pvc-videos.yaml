@@ -1,0 +1,13 @@
+# pvc-videos.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: videos-pvc
+  namespace: dae
+spec:
+  accessModes:
+    - ReadWriteOnce   # 단일 Pod에서 쓰면 충분
+  resources:
+    requests:
+      storage: 10Gi
+  # storageClassName: <원하는-StorageClass-이름>  # 기본 SC 쓰면 생략 가능
