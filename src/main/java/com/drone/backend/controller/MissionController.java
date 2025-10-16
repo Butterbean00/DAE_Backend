@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/mission")
+@RequestMapping("/mission")
 public class MissionController {
     private final MissionService missionService;
 
@@ -17,6 +17,7 @@ public class MissionController {
             @RequestParam("wayId") Long wayId,
             @RequestParam(value = "autoTakeoff", defaultValue = "true") boolean autoTakeoff
     ) {
+
         MissionRes res = missionService.startMission(wayId, autoTakeoff);
         return ResponseEntity.ok(res);
     }
