@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: dae-backend
-          image: ppid0930/dae-backend:1005
+          image: ppid0930/dae-backend:1015
           ports:
             - containerPort: 8080
           env:

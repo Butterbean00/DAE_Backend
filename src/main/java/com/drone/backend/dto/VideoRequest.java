@@ -26,4 +26,13 @@ public class VideoRequest {
         private LocalDateTime endTime;
     }
 
+    @Getter
+    @Setter
+    @Data
+    public static class Ready {
+        private Long videoId;
+        private String path;
+        private String droneId;
+    }
+
 }
