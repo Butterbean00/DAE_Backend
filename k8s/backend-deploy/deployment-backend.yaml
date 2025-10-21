@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: dae-backend
+  namespace: dae
 spec:
   replicas: 1
   selector:
@@ -14,7 +15,7 @@ spec:
     spec:
       containers:
         - name: dae-backend
-          image: ppid0930/dae-backend:latest
+          image: ppid0930/dae-backend:1015
           ports:
             - containerPort: 8080
           env:
@@ -32,3 +33,10 @@ spec:
                 secretKeyRef:
                   name: mariadb-secret
                   key: mariadb-password
+          volumeMounts:
+            - mountPath: /data/videos
+              name: videos
+      volumes:
+        - name: videos
+          persistentVolumeClaim:
+            claimName: videos-pvc

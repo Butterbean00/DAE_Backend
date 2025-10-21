@@ -9,6 +9,7 @@ import com.drone.backend.repository.VlmResultRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,7 @@ import java.time.format.DateTimeFormatter;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class VideoService {
     private final VideoRepository videoRepository;
     private final PatrolRepository patrolRepository;
@@ -56,6 +58,17 @@ public class VideoService {
         video.setEndTime(dto.getEndTime());
 
         videoRepository.save(video);
+    }
+
+    @Transactional
+    public Long findDroneIdByPatrol(Long patrolId) {
+        var patrol = patrolRepository.findById(patrolId)
+                .orElseThrow(() -> new EntityNotFoundException("Invalid patrol ID"));
+        var drone = patrol.getDrone();
+        if (drone == null) {
+            throw new EntityNotFoundException("Patrol has no drone assigned");
+        }
+        return drone.getDroneId(); // Drone 엔티티에 droneId 필드 있다고 가정
     }
 
     @Transactional
