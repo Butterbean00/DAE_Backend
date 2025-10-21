@@ -50,8 +50,8 @@ public class SecurityConfig {
                                 "/user/join",
                                 "/user/check-userId",
                                 "/healthcheck",
-                                "/test-media",
-                                "/api/test-media"
+                                "/anomalies",
+                                "/videos/ready"
                         ).permitAll()
                         .requestMatchers( "/**").authenticated()
                 )
