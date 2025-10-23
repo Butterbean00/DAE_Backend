@@ -25,12 +25,21 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         // 0. /telemetry 요청은 JWT 검사 안 함 (패스) -> 로그인에 관계 없이 그냥 값을 받아야 하니까
         String path = request.getRequestURI();
-        if (path.startsWith("/telemetry") || (request.getMethod().equals("POST") && (
-                path.equals("/anomalies") || path.equals("/videos/ready")
-        ))) {
+        String method = request.getMethod();
+        System.out.println("[JwtFilter] URI = " + path);  // 🔍 로그 찍어보면 바로 확인 가능
+
+        // prefix가 있어도 허용되도록 contains 사용
+        if (path.contains("/telemetry")
+                || path.contains("/user/login")
+                || path.contains("/user/join")
+                || path.contains("/user/check-userId")
+                || path.contains("/healthcheck")
+                || (path.contains("/anomalies") && "POST".equalsIgnoreCase(method))
+                || (path.contains("/videos/ready") && "POST".equalsIgnoreCase(method))) {
             filterChain.doFilter(request, response);
-            return; // 그냥 통과
+            return;
         }
+
 
 
         String token = null;
