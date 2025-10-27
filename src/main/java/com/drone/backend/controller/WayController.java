@@ -28,27 +28,28 @@ public class WayController {
 
     // 경로 등록 -> /ways/way-register
     @PostMapping("/way-register")
-    public ResponseEntity<?> registerWay(
+    public ResponseEntity<Map<String, Object>> registerWay(
             @RequestBody WayRequest.WayRegister requestDto,
             HttpServletRequest request) {
 
         String token = jwtUtil.extractTokenFromRequest(request);
+        Map<String, Object> response = new HashMap<>();
 
         if (token != null && jwtUtil.validateToken(token)) {
             Long userId = jwtUtil.getId(token);
-            Long wayId = wayService.registerWay(requestDto, userId); // wayId 반환받기
+            Long wayId = wayService.registerWay(requestDto, userId);
 
-            // JSON 형식으로 응답
-            Map<String, Object> response = new HashMap<>();
             response.put("success", true);
             response.put("wayId", wayId);
             response.put("message", "경로가 성공적으로 등록되었습니다.");
-
-            return ResponseEntity.ok()
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("success", false);
+            response.put("wayId", null);
+            response.put("message", "로그인이 필요합니다.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(response);
-        } else {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
         }
     }
 
